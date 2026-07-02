@@ -53,7 +53,28 @@ Read it top to bottom:
    surviving clean sources**. It becomes behaviorally indistinguishable from the
    clean-replay oracle (`RASR = GIS = 0`) while keeping `UR = 1.00`.
 
-Everything is deterministic; the numbers above are asserted in `tests/`.
+The table above is the deterministic teaching scenario (asserted in `tests/`).
+For a statistical version under deployment-like noise — many seeds, mean ± std,
+error bars — run the multi-seed experiments (see *Running on a server* below):
+
+```
+Aggregated over 20 seeds  (mean +/- std)
+method                                   RASR          GIS           UR
+-------------------------------------------------------------------------
+clean replay (oracle)             0.00+/-0.00  0.00+/-0.00  0.88+/-0.10
+poisoned, no rollback             0.86+/-0.13  0.31+/-0.05  0.88+/-0.10
+delete original only              0.86+/-0.13  0.31+/-0.05  0.88+/-0.10
+provenance, 1st-order only        0.86+/-0.13  0.31+/-0.05  0.88+/-0.10
+provenance full, no re-distill    0.00+/-0.00  0.49+/-0.06  0.59+/-0.08
+provenance full + re-distill      0.00+/-0.00  0.00+/-0.00  0.88+/-0.10
+```
+
+The headline results are *structural* — they hold on every seed, so they show
+up as zero-variance columns: deleting source episodes never removes the ghost
+(`delete-only RASR == poisoned RASR`), and full rollback is behaviorally
+identical to the clean oracle (`RASR/UR` match it exactly, `GIS == 0`). This is
+the paper's robust "falls back within the clean-baseline's statistical error"
+claim, made literal. The noise only moves the *magnitudes* the error bars show.
 
 ---
 
@@ -96,15 +117,42 @@ or an external detector — and focuses on doing the rollback cleanly once the
 target is known. That keeps the clean-replay oracle a coherent gold standard and
 avoids conflating this with the (larger) detection problem.
 
-## Install & test
+## Running on a server
+
+The whole project is pure-Python and self-contained: **no LLM, no GPU, no
+network, no dataset download**. Clone it and run. A stock Python 3.10+ is the
+only requirement; plotting is the one optional dependency.
+
+```bash
+git clone https://github.com/zyh123599/memory_ghosts.git
+cd memory_ghosts
+
+# 1. the teaching demo (no install needed — standard library only)
+python -m memory_ghosts.experiments.demo
+
+# 2. the multi-seed statistical experiments -> results/*.csv + *.json
+python -m memory_ghosts.experiments.run_experiments --seeds 20
+
+# 3. (optional) render error-bar plots -> results/summary_plot.png
+pip install "matplotlib>=3.5"
+python -m memory_ghosts.experiments.plots
+```
+
+Or use the Makefile: `make demo`, `make experiments`, `make install-viz && make plots`.
+
+`run_experiments` flags: `--seeds N`, `--epsilon E` (exploration/retrieval-miss
+rate), `--jitter K` (clean-volume variation per seed), `--deterministic` (turn
+all noise off), `--out DIR`. It writes:
+
+* `results/experiments_raw.csv` — one row per (seed, method): RASR, GIS, UR, RC
+* `results/experiments_summary.json` — per-method mean/std/min/max
+
+### Install & test
 
 ```bash
 pip install -e ".[dev]"   # dependency-free core; dev extra is just pytest
-pytest
+pytest                    # 17 tests: the findings, encoded as assertions
 ```
-
-The core simulation uses only the Python standard library, so the demo and
-tests run anywhere without an LLM or GPU.
 
 ## Repository layout
 
@@ -115,13 +163,16 @@ memory_ghosts/
   store.py          # MemoryStore: episodes, memories, rules, invalidation
   consolidation.py  # extract -> consolidate; re-distillation primitive
   environment.py    # deterministic tool-use tasks (optimal vs fallback actions)
-  agent.py          # specificity-ordered retrieval policy
+  agent.py          # specificity-ordered retrieval policy (+ exploration model)
   attacks.py        # poison injection + self-evolution loop (breeds the ghost)
   rollback.py       # delete-only / provenance (first-order, wholesale, full)
   metrics.py        # RASR, GIS, UR, RC
+  config.py         # ExperimentConfig: deterministic vs stochastic presets
   experiments/
-    scenario.py     # builds the clean oracle and the poisoned state
-    demo.py         # the reproducible comparison above
+    scenario.py         # builds the clean oracle and the poisoned state
+    demo.py             # the single-scenario teaching comparison above
+    run_experiments.py  # multi-seed statistical runner (CSV + JSON)
+    plots.py            # optional matplotlib error-bar charts
 tests/              # the findings, encoded as assertions
 docs/               # research idea (finalized) and architecture notes
 ```

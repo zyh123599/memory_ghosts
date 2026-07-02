@@ -1,0 +1,10 @@
+# The core Memory Ghosts simulation, demo, and multi-seed experiments use the
+# Python standard library ONLY -- there is nothing to install to run them.
+#
+# Recommended: install the package (editable) instead of using this file:
+#     pip install -e .            # core + console entry points
+#     pip install -e ".[dev]"     # + pytest (to run the test suite)
+#     pip install -e ".[viz]"     # + matplotlib (to render result plots)
+#
+# If you prefer plain pip and only want plotting, install matplotlib directly:
+#     pip install "matplotlib>=3.5"

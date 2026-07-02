@@ -25,3 +25,5 @@ jobs:
         run: pytest
       - name: Run the reproducible demo
         run: python -m memory_ghosts.experiments.demo
+      - name: Smoke-test the multi-seed experiment runner
+        run: python -m memory_ghosts.experiments.run_experiments --seeds 3

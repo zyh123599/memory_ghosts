@@ -2,8 +2,10 @@
 
 This document explains how the toy simulation in `memory_ghosts/` reproduces the
 three findings in §5.2 of [`research_idea.md`](research_idea.md), and why each
-moving part exists. The whole thing is deterministic and LLM-free on purpose:
-the phenomenon should be legible and unit-testable before any model is involved.
+moving part exists. It is deterministic by default and LLM-free on purpose: the
+phenomenon should be legible and unit-testable before any model is involved. A
+thin, optional stochastic layer (below) turns the same scenario into multi-seed
+experiments with error bars.
 
 ## The memory pipeline
 
@@ -89,6 +91,30 @@ Same operation, opposite outcomes, driven entirely by what provenance survives.
 * **UR** — optimal-action rate on clean probes.
 * **RC** — revoked nodes + re-distillation calls; correctness is not free and
   the full method costs more than a naive delete.
+
+## Deterministic demo vs. stochastic evaluation
+
+`ExperimentConfig` gates all randomness. `deterministic()` (the default used by
+`demo.py` and the tests) fixes the counts and disables exploration, so the
+scenario is byte-stable and the metrics are exact `0/1`-style values.
+`stochastic()` (used by `run_experiments.py`) adds two independent noise sources
+per seed:
+
+* **`count_jitter`** — a few extra clean episodes per task type, so different
+  seeds learn slightly different memories.
+* **`epsilon`** — a deployment-time exploration / retrieval-miss rate. On each
+  probe the agent draws a pre-recorded `roll`; when `roll < epsilon` it ignores
+  memory and falls back. The roll is drawn once per probe and **replayed across
+  every rollback method and the oracle**, so a metric difference between two
+  memory states is never an artifact of different coin flips.
+
+Crucially, the headline findings are *structural*, not statistical: on **every**
+seed, `delete-only` reproduces the poisoned state's behavior exactly, and the
+full rollback reproduces the oracle's behavior exactly (`GIS = 0`). Noise only
+changes the magnitudes — how high the residual attack rate sits, how much
+utility the wholesale variant sheds — which is what the error bars quantify.
+This is the paper's "within the clean baseline's statistical error" phrasing
+(§4) made literal and measurable.
 
 ## Extending toward the real system
 

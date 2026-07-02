@@ -23,6 +23,9 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+# Plotting is optional; the core simulation and experiments need no third-party
+# packages. Install with:  pip install -e ".[viz]"
+viz = ["matplotlib>=3.5"]
 
 [project.urls]
 Homepage = "https://github.com/zyh123599/memory_ghosts"
