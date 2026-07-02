@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "memory-ghosts"
+version = "0.1.0"
+description = "Provenance-aware rollback of poisoned consolidated memories in self-evolving LLM agents"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Memory Ghosts project" }]
+keywords = [
+    "llm-agents",
+    "memory-poisoning",
+    "machine-unlearning",
+    "provenance",
+    "agent-security",
+]
+# The core simulation is intentionally dependency-free (standard library only)
+# so the minimal reproducible demo runs anywhere without an LLM.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/zyh123599/memory_ghosts"
+
+[tool.setuptools.packages.find]
+include = ["memory_ghosts*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
