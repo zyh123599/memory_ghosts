@@ -151,7 +151,7 @@ all noise off), `--out DIR`. It writes:
 
 ```bash
 pip install -e ".[dev]"   # dependency-free core; dev extra is just pytest
-pytest                    # 17 tests: the findings, encoded as assertions
+pytest                    # 18 tests: the findings, encoded as assertions
 ```
 
 ## Repository layout
